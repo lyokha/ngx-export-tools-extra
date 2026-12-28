@@ -1,5 +1,5 @@
 name:                       ngx-export-tools-extra
-version:                    1.2.13.1
+version:                    1.2.13.2
 synopsis:                   More extra tools for Nginx Haskell module
 description:                More extra tools for
         <https://github.com/lyokha/nginx-haskell-module Nginx Haskell module>.
@@ -65,7 +65,7 @@ library
                           , trifecta >= 2.1
 
   if flag(PCRE)
-    build-depends:          pcre-light >= 0.4.1.2
+    build-depends:          pcre-light >= 0.4.1.2 && < 0.5
                           , pcre-heavy
 
   exposed-modules:          NgxExport.Tools.Aggregate

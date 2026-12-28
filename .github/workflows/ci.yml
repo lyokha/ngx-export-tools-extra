@@ -20,13 +20,11 @@ jobs:
             nginx: head
             nginx-haskell-module: head
             experimental: true
-            allownewer: false
           - ghc: '9.14'
             cabal: '3.18'
-            nginx: 1.30.5
+            nginx: 1.30.9
             nginx-haskell-module: head
             experimental: true
-            allownewer: false
           - ghc: '9.12'
             cabal: '3.16'
             nginx: 1.28.3
@@ -58,7 +56,7 @@ jobs:
           tests: false
       - name: Install libpcre and dnsmasq
         run: |
-          sudo apt-get update 
+          sudo apt-get update
           sudo apt-get install -y libpcre3-dev
           sudo apt-get install -y dnsmasq
 
@@ -109,18 +107,23 @@ jobs:
 
       - name: Build Haskell modules
         env:
-          ALLOW_NEWER: ${{ matrix.allownewer && '--allow-newer=all' || '' }}
+          ALLOW_NEWER: ${{ matrix.allownewer }}
         run: |
           cabal --version
           echo "$(ghc --version) "`
               `"[$(ghc --print-project-git-commit-id 2>/dev/null || echo '?')]"
-          cabal build $ALLOW_NEWER
+          if [ -n "$ALLOW_NEWER" ]
+          then
+              printf '\nallow-newer: %s\n' "$ALLOW_NEWER" >> cabal.project
+          fi
+          cabal build
           cabal sdist
 
       - name: Build and run tests
         env:
           GHCVER: ${{ matrix.ghc }}
           TOPDIR: ${{ github.workspace }}
+          ALLOW_NEWER: ${{ matrix.allownewer }}
         run: |
           export TEST_NGINX_TELIB_DIR="$TOPDIR/var/lib/nginx"
           install -d "$TEST_NGINX_TELIB_DIR"
@@ -134,9 +137,9 @@ jobs:
               cd "$dir"
               sed -i 's/^packages: .\+/'`
                     `'& ..\/..\/ngx-export-tools-extra.cabal/' cabal.project
-              if [ "${{ matrix.allownewer }}" = true ]
+              if [ -n "$ALLOW_NEWER" ]
               then
-                  echo "allow-newer: all" >> cabal.project
+                  printf '\nallow-newer: %s\n' "$ALLOW_NEWER" >> cabal.project
               fi
               make PREFIX="$TEST_NGINX_TELIB_DIR" INPLACE=1 $LINKRTS
               make PREFIX="$TEST_NGINX_TELIB_DIR" install
@@ -156,9 +159,9 @@ jobs:
           sudo systemctl restart dnsmasq
           sed -i 's/^packages: .\+/'`
                 `'& ..\/..\/ngx-export-tools-extra.cabal/' cabal.project
-          if [ "${{ matrix.allownewer }}" = true ]
+          if [ -n "$ALLOW_NEWER" ]
           then
-              echo "allow-newer: all" >> cabal.project
+              printf '\nallow-newer: %s\n' "$ALLOW_NEWER" >> cabal.project
           fi
           make PREFIX="$TEST_NGINX_TELIB_DIR" INPLACE=1 $LINKRTS
           make PREFIX="$TEST_NGINX_TELIB_DIR" install

@@ -491,8 +491,12 @@ partitionByPriority :: (Eq b, Ord b) => (a -> b) -> [a] -> [[a]]
 partitionByPriority f = groupBy ((==) `on` f) . sortOn f
 
 zipWithOtherRepeatLast :: [a] -> [b] -> [(a, b)]
-zipWithOtherRepeatLast _ [] = []
-zipWithOtherRepeatLast xs other = zip xs $ other ++ repeat (last other)
+zipWithOtherRepeatLast xs = zip xs . uncurry (++) .
+    foldr (\v (a, t) -> (v : a, if null t
+                                    then repeat v
+                                    else t
+                        )
+          ) ([], [])
 
 ipv4ToServerData :: UData -> UNamePriorityPolicy -> Name -> Maybe Word ->
     IPv4 -> ServerData

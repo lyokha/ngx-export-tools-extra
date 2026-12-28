@@ -1,3 +1,8 @@
+### 1.2.13.2
+
+- Replace partial function *last*.
+- Build with *pcre-light &lt; 0.5*.
+
 ### 1.2.13.1
 
 - Module *NgxExport.Tools.Aggregate*.
